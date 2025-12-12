@@ -91,14 +91,14 @@ export default function ScenesPage() {
     try {
       setError('');
       await api.applyScene(id);
-      alert('씬을 적용했습니다.');
+      alert('모드를 적용했습니다.');
     } catch (err) {
       setError(err.message);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('이 씬을 삭제할까요?')) return;
+    if (!confirm('이 모드를 삭제할까요?')) return;
     try {
       setError('');
       await api.deleteScene(id);
@@ -110,14 +110,14 @@ export default function ScenesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-1">씬(Scene)</h1>
+      <h1 className="text-2xl font-semibold mb-1">모드(Scene)</h1>
       <p className="text-sm text-slate-500 mb-4">
         여러 디바이스 상태를 하나의 씬으로 묶어, 한 번에 ON/OFF 합니다.
       </p>
 
       {error && <p className="text-sm text-red-500 mb-2">{error}</p>}
 
-      {/* 씬 생성 폼 */}
+      {/* 모드 생성 폼 */}
       <form
         onSubmit={handleCreateScene}
         className="mb-6 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm space-y-3"
@@ -125,7 +125,7 @@ export default function ScenesPage() {
         <div className="flex flex-col md:flex-row gap-3">
           <div className="flex-1">
             <label className="block text-xs text-slate-600 mb-1">
-              씬 이름
+              모드 이름
             </label>
             <input
               className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -223,12 +223,12 @@ export default function ScenesPage() {
             type="submit"
             className="inline-flex items-center rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 transition"
           >
-            씬 생성
+            모드 생성
           </button>
         </div>
       </form>
 
-      {/* 씬 목록 */}
+      {/* 모드 목록 */}
       <div className="space-y-3">
         {scenes.map((s) => (
           <div

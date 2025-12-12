@@ -64,7 +64,7 @@ export default function App() {
               to="/scenes"
               className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
             >
-              씬(Scene)
+              모드(Scene)
             </Link>
           </li>
           <li>
