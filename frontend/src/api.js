@@ -54,13 +54,52 @@ export const api = {
       method: 'DELETE',
     }),
 
+  // 센서
+  getSensors: () => request('/sensors'),
+  createSensor: (type, value, unit, deviceId) =>
+    request('/sensors', {
+      method: 'POST',
+      body: JSON.stringify({ type, value, unit, deviceId }),
+    }),
+  updateSensorValue: (id, value) =>
+    request(`/sensors/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ value }),
+    }),
+  deleteSensor: (id) =>
+    request(`/sensors/${id}`, {
+      method: 'DELETE',
+    }),
+
   // 씬
   getScenes: () => request('/scenes'),
+  createScene: (name, description, configJson, userId) =>
+    request('/scenes', {
+      method: 'POST',
+      body: JSON.stringify({ name, description, configJson, userId }),
+    }),
+  deleteScene: (id) =>
+    request(`/scenes/${id}`, {
+      method: 'DELETE',
+    }),
   applyScene: (id) =>
     request(`/scenes/${id}/apply`, { method: 'POST' }),
 
   // 스케줄
   getSchedules: () => request('/schedules'),
+  createSchedule: (name, cron, action, roomId) =>
+    request('/schedules', {
+      method: 'POST',
+      body: JSON.stringify({ name, cron, action, roomId }),
+    }),
+  deleteSchedule: (id) =>
+    request(`/schedules/${id}`, {
+      method: 'DELETE',
+    }),
+  toggleSchedule: (id) =>
+    request(`/schedules/${id}/toggle`, {
+      method: 'PATCH',
+    }),
 
   // 에너지
   getEnergySummary: (from, to) => {

@@ -1,0 +1,9 @@
+SHOW DATABASES;
+USE Project;
+SHOW TABLES;
+DROP DATABASE IF EXISTS Projct;
+CREATE DATABASE Project;
+
+USE Project;
+SELECT * FROM devices;
+SELECT * FROM energy_logs;

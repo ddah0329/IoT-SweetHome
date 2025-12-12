@@ -5,13 +5,12 @@ module.exports = (sequelize, DataTypes) => {
       {
         id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
         deviceId: { type: DataTypes.INTEGER, allowNull: false },
-        // kWh 사용량
-        amount: { type: DataTypes.FLOAT, allowNull: false },
-        loggedAt: { type: DataTypes.DATE, allowNull: false }
+        amount: { type: DataTypes.FLOAT, allowNull: false }, // kWh
+        loggedAt: { type: DataTypes.DATE, allowNull: false },
       },
       {
         tableName: 'energy_logs',
-        timestamps: true,
+        timestamps: false,
       }
     );
     return EnergyLog;

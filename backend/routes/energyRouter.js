@@ -1,74 +1,133 @@
 // backend/routes/energyRouter.js
 const express = require('express');
 const router = express.Router();
-const { EnergyLog, Device } = require('../models');
-const { Op } = require('sequelize');
 
-// 1) 에너지 로그 전체
-router.get('/', async (req, res) => {
-  const logs = await EnergyLog.findAll({ include: [Device] });
-  res.json(logs);
-});
+// models 전체 가져오기
+const db = require('../models');
+const { EnergyLog, Device } = db;
+const { Op, fn, col } = db.Sequelize;
 
-// 2) 특정 디바이스 에너지 로그
-router.get('/device/:deviceId', async (req, res) => {
-  const logs = await EnergyLog.findAll({
-    where: { deviceId: req.params.deviceId },
-    order: [['loggedAt', 'ASC']]
-  });
-  res.json(logs);
-});
+/**
+ * GET /restapi/api/energy/logs
+ * 기간(from~to) 조건으로 에너지 로그 목록 조회
+ * query:
+ *   from: YYYY-MM-DD (optional)
+ *   to:   YYYY-MM-DD (optional)
+ */
 
-// 3) 에너지 로그 추가
-router.post('/', async (req, res) => {
-  const { deviceId, amount, loggedAt } = req.body;
+router.get('/logs', async (req, res) => {
   try {
-    const log = await EnergyLog.create({
-      deviceId,
-      amount,
-      loggedAt: loggedAt ? new Date(loggedAt) : new Date()
-    });
-    res.status(201).json(log);
-  } catch (err) {
-    res.status(400).json({ message: 'Create energy log failed', error: err.message });
-  }
-});
+    const { from, to } = req.query;
+    console.log('[ENERGY] GET /energy/logs', req.query);
 
-// 4) 특정 기간 합계 (쿼리 파라미터: from, to)
-router.get('/summary', async (req, res) => {
-  const { from, to } = req.query;
-  const where = {};
-  if (from || to) {
-    where.loggedAt = {};
-    if (from) where.loggedAt[Op.gte] = new Date(from);
-    if (to) where.loggedAt[Op.lte] = new Date(to);
-  }
-  const logs = await EnergyLog.findAll({ where });
-  const total = logs.reduce((sum, l) => sum + l.amount, 0);
-  res.json({ total, count: logs.length });
-});
-
-// 5) 로그 삭제
-router.delete('/:id', async (req, res) => {
-  const log = await EnergyLog.findByPk(req.params.id);
-  if (!log) return res.status(404).json({ message: 'Energy log not found' });
-
-  await log.destroy();
-  res.json({ message: 'Energy log deleted' });
-});
-
-// 6) 디바이스별 오늘 사용량 (단순 예제: 오늘 00시~지금)
-router.get('/today/device/:deviceId', async (req, res) => {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  const logs = await EnergyLog.findAll({
-    where: {
-      deviceId: req.params.deviceId,
-      loggedAt: { [Op.gte]: start }
+    const where = {};
+    if (from || to) {
+      where.loggedAt = {};
+      if (from) where.loggedAt[Op.gte] = new Date(from);
+      if (to) where.loggedAt[Op.lte] = new Date(to + 'T23:59:59');
     }
-  });
-  const total = logs.reduce((sum, l) => sum + l.amount, 0);
-  res.json({ deviceId: req.params.deviceId, totalToday: total });
+
+    const logs = await EnergyLog.findAll({
+      where,
+      include: [{ model: Device, attributes: ['name'] }],
+      order: [['loggedAt', 'DESC']],
+    });
+
+    res.json(logs);
+  } catch (err) {
+    console.error('[ENERGY] /logs 에러:', err);
+    res.status(500).json({
+      message: '에너지 로그 조회에 실패했습니다.',
+      error: err.message,
+    });
+  }
+});
+
+/**
+ * GET /restapi/api/energy/summary
+ * 기간(from~to) 조건으로 총 사용량 + 디바이스별 사용량 요약
+ * query:
+ *   from: YYYY-MM-DD (optional)
+ *   to:   YYYY-MM-DD (optional)
+ *
+ * response:
+ *   {
+ *     total: number,   // 전체 kWh 합
+ *     count: number,   // 전체 로그 개수
+ *     byDevice: [
+ *       { deviceId, deviceName, total, count }
+ *     ]
+ *   }
+ */
+
+
+router.get('/summary', async (req, res) => {
+  try {
+    const { from, to } = req.query;
+    console.log('[ENERGY] GET /energy/summary', req.query);
+
+    const where = {};
+    if (from || to) {
+      where.loggedAt = {};
+      if (from) where.loggedAt[Op.gte] = new Date(from);
+      if (to) where.loggedAt[Op.lte] = new Date(to + 'T23:59:59');
+    }
+
+    /**
+     * 핵심:
+     *  - COUNT(EnergyLog.id) 로 명시해서 "Column 'id' is ambiguous" 해결
+     *  - SUM(EnergyLog.amount) 도 명시
+     *  - group: ['EnergyLog.deviceId', 'Device.id', 'Device.name'] 로 ONLY_FULL_GROUP_BY 대응
+     *  - raw + nest 사용해서 row.Device.name 으로 접근 가능하게
+     */
+    const rows = await EnergyLog.findAll({
+      where,
+      attributes: [
+        [col('EnergyLog.deviceId'), 'deviceId'],
+        [fn('SUM', col('EnergyLog.amount')), 'total'],
+        [fn('COUNT', col('EnergyLog.id')), 'count'],
+      ],
+      include: [
+        {
+          model: Device,
+          attributes: ['id', 'name'],
+        },
+      ],
+      group: ['EnergyLog.deviceId', 'Device.id', 'Device.name'],
+      raw: true,
+      nest: true,
+    });
+
+    let overallTotal = 0;
+    let overallCount = 0;
+
+    const byDevice = rows.map((row) => {
+      const total = parseFloat(row.total) || 0;
+      const count = parseInt(row.count, 10) || 0;
+
+      overallTotal += total;
+      overallCount += count;
+
+      return {
+        deviceId: row.deviceId,
+        deviceName: row.Device?.name ?? null,
+        total,
+        count,
+      };
+    });
+
+    return res.json({
+      total: overallTotal,
+      count: overallCount,
+      byDevice,
+    });
+  } catch (err) {
+    console.error('[ENERGY] /summary 에러:', err);
+    return res.status(500).json({
+      message: '에너지 요약 조회에 실패했습니다.',
+      error: err.message,
+    });
+  }
 });
 
 module.exports = router;

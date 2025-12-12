@@ -8,6 +8,7 @@ import RoomsPage from './pages/RoomsPage';
 import ScenesPage from './pages/ScenesPage';
 import SchedulesPage from './pages/SchedulesPage';
 import EnergyPage from './pages/EnergyPage';
+import SensorsPage from './pages/SensorsPage';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -40,6 +41,14 @@ export default function App() {
               className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
             >
               디바이스
+            </Link>
+          </li>
+          <li>
+            <Link
+              to="/sensors"
+              className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
+            >
+              센서
             </Link>
           </li>
           <li>
@@ -89,6 +98,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/devices" element={<DevicesPage />} />
+          <Route path="/sensors" element={<SensorsPage />} />
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/scenes" element={<ScenesPage />} />
           <Route path="/schedules" element={<SchedulesPage />} />
