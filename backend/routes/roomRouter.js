@@ -16,14 +16,17 @@ router.post('/', async (req, res) => {
     const room = await Room.create({ name, description, userId });
     res.status(201).json(room);
   } catch (err) {
-    res.status(400).json({ message: 'Create room failed', error: err.message });
+    res.status(400).json({
+      message: '방 생성에 실패했습니다.',
+      error: err.message,
+    });
   }
 });
 
 // 3) 방 상세 조회
 router.get('/:id', async (req, res) => {
   const room = await Room.findByPk(req.params.id, { include: [Device] });
-  if (!room) return res.status(404).json({ message: 'Room not found' });
+  if (!room) return res.status(404).json({ message: '방을 찾을 수 없습니다.' });
   res.json(room);
 });
 
@@ -31,7 +34,7 @@ router.get('/:id', async (req, res) => {
 router.put('/:id', async (req, res) => {
   const { name, description } = req.body;
   const room = await Room.findByPk(req.params.id);
-  if (!room) return res.status(404).json({ message: 'Room not found' });
+  if (!room) return res.status(404).json({ message: '방을 찾을 수 없습니다.' });
 
   room.name = name ?? room.name;
   room.description = description ?? room.description;
@@ -42,10 +45,10 @@ router.put('/:id', async (req, res) => {
 // 5) 방 삭제
 router.delete('/:id', async (req, res) => {
   const room = await Room.findByPk(req.params.id);
-  if (!room) return res.status(404).json({ message: 'Room not found' });
+  if (!room) return res.status(404).json({ message: '방을 찾을 수 없습니다.' });
 
   await room.destroy();
-  res.json({ message: 'Room deleted' });
+  res.json({ message: '방이 삭제되었습니다.' });
 });
 
 // 6) 특정 방의 디바이스 목록

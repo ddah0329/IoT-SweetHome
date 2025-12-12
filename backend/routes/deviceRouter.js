@@ -16,14 +16,17 @@ router.post('/', async (req, res) => {
     const device = await Device.create({ name, type, roomId });
     res.status(201).json(device);
   } catch (err) {
-    res.status(400).json({ message: 'Create device failed', error: err.message });
+    res.status(400).json({
+      message: '디바이스 생성에 실패했습니다.',
+      error: err.message,
+    });
   }
 });
 
 // 3) 디바이스 상세 + 센서 포함
 router.get('/:id', async (req, res) => {
   const device = await Device.findByPk(req.params.id, { include: [Sensor] });
-  if (!device) return res.status(404).json({ message: 'Device not found' });
+  if (!device) return res.status(404).json({ message: '디바이스를 찾을 수 없습니다.' });
   res.json(device);
 });
 
@@ -31,7 +34,7 @@ router.get('/:id', async (req, res) => {
 router.put('/:id', async (req, res) => {
   const { name, type, status } = req.body;
   const device = await Device.findByPk(req.params.id);
-  if (!device) return res.status(404).json({ message: 'Device not found' });
+  if (!device) return res.status(404).json({ message: '디바이스를 찾을 수 없습니다.' });
 
   device.name = name ?? device.name;
   device.type = type ?? device.type;
@@ -43,16 +46,16 @@ router.put('/:id', async (req, res) => {
 // 5) 디바이스 삭제
 router.delete('/:id', async (req, res) => {
   const device = await Device.findByPk(req.params.id);
-  if (!device) return res.status(404).json({ message: 'Device not found' });
+  if (!device) return res.status(404).json({ message: '디바이스를 찾을 수 없습니다.' });
 
   await device.destroy();
-  res.json({ message: 'Device deleted' });
+  res.json({ message: '디바이스가 삭제되었습니다.' });
 });
 
 // 6) 디바이스 on/off 토글
 router.patch('/:id/toggle', async (req, res) => {
   const device = await Device.findByPk(req.params.id);
-  if (!device) return res.status(404).json({ message: 'Device not found' });
+  if (!device) return res.status(404).json({ message: '디바이스를 찾을 수 없습니다.' });
 
   device.status = device.status === 'on' ? 'off' : 'on';
   await device.save();

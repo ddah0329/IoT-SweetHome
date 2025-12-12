@@ -23,8 +23,7 @@ export default function RoomsPage() {
     e.preventDefault();
     setError('');
     try {
-      // TODO: 로그인한 유저의 id를 쓰는 게 이상적이지만,
-      // 지금은 예제로 userId = 1 고정
+      // TODO: 로그인한 유저의 id를 쓰는 게 이상적이지만 지금은 1로 고정
       await api.createRoom(newName, newDesc, 1);
       setNewName('');
       setNewDesc('');
@@ -35,7 +34,11 @@ export default function RoomsPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('이 방을 정말 삭제할까요? 관련 디바이스가 있다면 함께 영향을 받을 수 있습니다.')) {
+    if (
+      !confirm(
+        '이 방을 정말 삭제할까요? 방에 연결된 디바이스가 있다면 함께 영향을 받을 수 있습니다.'
+      )
+    ) {
       return;
     }
     try {
@@ -50,9 +53,9 @@ export default function RoomsPage() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-semibold mb-1">Rooms</h1>
+          <h1 className="text-2xl font-semibold mb-1">방 관리</h1>
           <p className="text-sm text-slate-500">
-            IoT-SweetHome에 등록된 방을 관리합니다.
+            IoT-SweetHome에 등록된 방을 추가/삭제하며 관리합니다.
           </p>
         </div>
       </div>
@@ -66,32 +69,32 @@ export default function RoomsPage() {
       >
         <div className="flex-1">
           <label className="block text-xs text-slate-600 mb-1">
-            Room Name
+            방 이름
           </label>
           <input
             className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="예: Living Room"
+            placeholder="예: 거실, 안방"
             required
           />
         </div>
         <div className="flex-1">
           <label className="block text-xs text-slate-600 mb-1">
-            Description
+            설명 (선택)
           </label>
           <input
             className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={newDesc}
             onChange={(e) => setNewDesc(e.target.value)}
-            placeholder="선택: 방 설명"
+            placeholder="예: TV가 있는 메인 거실"
           />
         </div>
         <button
           type="submit"
           className="inline-flex items-center justify-center rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 mt-1.5 md:mt-0 transition"
         >
-          Add Room
+          방 추가
         </button>
       </form>
 
@@ -107,7 +110,7 @@ export default function RoomsPage() {
                 {r.name}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                {r.description || 'No description'}
+                {r.description || '설명이 없습니다.'}
               </p>
               <p className="text-[11px] text-slate-400 mt-1">
                 Room ID: {r.id}
@@ -118,7 +121,7 @@ export default function RoomsPage() {
                 onClick={() => handleDelete(r.id)}
                 className="inline-flex items-center rounded-md bg-red-500 hover:bg-red-600 text-white text-xs font-medium px-3 py-1.5 transition"
               >
-                Delete
+                삭제
               </button>
             </div>
           </div>

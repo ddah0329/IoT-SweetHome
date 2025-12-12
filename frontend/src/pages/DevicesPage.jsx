@@ -83,23 +83,23 @@ export default function DevicesPage() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-semibold">Devices</h1>
+          <h1 className="text-2xl font-semibold">디바이스</h1>
           <p className="text-sm text-slate-500">
-            스마트홈 디바이스를 제어하고 관리합니다.
+            스마트홈 디바이스를 추가·삭제하고, 상태를 제어합니다.
           </p>
         </div>
       </div>
 
       {error && <p className="text-sm text-red-500 mb-2">{error}</p>}
 
-      {/* Device 추가 폼 */}
+      {/* 디바이스 추가 폼 */}
       <form
         onSubmit={handleCreate}
         className="mb-6 flex flex-col lg:flex-row gap-3 lg:items-end bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm"
       >
         <div className="flex-1">
           <label className="block text-xs text-slate-600 mb-1">
-            Device Name
+            디바이스 이름
           </label>
           <input
             className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -111,23 +111,23 @@ export default function DevicesPage() {
         </div>
         <div className="w-full lg:w-40">
           <label className="block text-xs text-slate-600 mb-1">
-            Type
+            타입
           </label>
           <select
             className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={newType}
             onChange={(e) => setNewType(e.target.value)}
           >
-            <option value="light">light</option>
-            <option value="thermostat">thermostat</option>
-            <option value="plug">plug</option>
-            <option value="ac">ac</option>
-            <option value="etc">etc</option>
+            <option value="light">조명(light)</option>
+            <option value="thermostat">온도조절(thermostat)</option>
+            <option value="plug">플러그(plug)</option>
+            <option value="ac">에어컨(ac)</option>
+            <option value="etc">기타(etc)</option>
           </select>
         </div>
         <div className="w-full lg:w-48">
           <label className="block text-xs text-slate-600 mb-1">
-            Room
+            방 선택
           </label>
           <select
             className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -148,11 +148,11 @@ export default function DevicesPage() {
           type="submit"
           className="inline-flex items-center justify-center rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 mt-1.5 lg:mt-0 transition"
         >
-          Add Device
+          디바이스 추가
         </button>
       </form>
 
-      {/* Devices 테이블 */}
+      {/* 디바이스 테이블 */}
       <div className="overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm">
         <table className="min-w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-200">
@@ -161,19 +161,19 @@ export default function DevicesPage() {
                 ID
               </th>
               <th className="px-3 py-2 text-left font-medium text-slate-600">
-                Name
+                이름
               </th>
               <th className="px-3 py-2 text-left font-medium text-slate-600">
-                Type
+                타입
               </th>
               <th className="px-3 py-2 text-left font-medium text-slate-600">
-                Room
+                방
               </th>
               <th className="px-3 py-2 text-left font-medium text-slate-600">
-                Status
+                상태
               </th>
               <th className="px-3 py-2 text-left font-medium text-slate-600">
-                Actions
+                동작
               </th>
             </tr>
           </thead>
@@ -195,7 +195,7 @@ export default function DevicesPage() {
                         : 'bg-slate-100 text-slate-600'
                     }`}
                   >
-                    {d.status}
+                    {d.status === 'on' ? 'ON' : 'OFF'}
                   </span>
                 </td>
                 <td className="px-3 py-2 space-x-2">
@@ -203,13 +203,13 @@ export default function DevicesPage() {
                     onClick={() => handleToggle(d.id)}
                     className="inline-flex items-center rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium px-3 py-1.5 transition"
                   >
-                    Toggle
+                    토글
                   </button>
                   <button
                     onClick={() => handleDelete(d.id)}
                     className="inline-flex items-center rounded-md bg-red-500 hover:bg-red-600 text-white text-xs font-medium px-3 py-1.5 transition"
                   >
-                    Delete
+                    삭제
                   </button>
                 </td>
               </tr>

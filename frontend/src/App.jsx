@@ -1,3 +1,4 @@
+// frontend/src/App.jsx
 import React, { useState } from 'react';
 import { Routes, Route, Link, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
@@ -17,7 +18,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen">
-      {/* Sidebar */}
+      {/* 사이드바 */}
       <nav className="w-64 bg-slate-900 text-slate-100 flex flex-col px-5 py-6">
         <div>
           <h1 className="text-xl font-semibold">IoT-SweetHome</h1>
@@ -30,7 +31,7 @@ export default function App() {
               to="/"
               className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
             >
-              Dashboard
+              대시보드
             </Link>
           </li>
           <li>
@@ -38,7 +39,7 @@ export default function App() {
               to="/devices"
               className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
             >
-              Devices
+              디바이스
             </Link>
           </li>
           <li>
@@ -46,7 +47,7 @@ export default function App() {
               to="/rooms"
               className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
             >
-              Rooms
+              방 관리
             </Link>
           </li>
           <li>
@@ -54,7 +55,7 @@ export default function App() {
               to="/scenes"
               className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
             >
-              Scenes
+              씬(Scene)
             </Link>
           </li>
           <li>
@@ -62,7 +63,7 @@ export default function App() {
               to="/schedules"
               className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
             >
-              Schedules
+              스케줄
             </Link>
           </li>
           <li>
@@ -70,7 +71,7 @@ export default function App() {
               to="/energy"
               className="block rounded-md px-3 py-2 hover:bg-slate-800 transition"
             >
-              Energy
+              에너지 사용량
             </Link>
           </li>
         </ul>
@@ -79,11 +80,11 @@ export default function App() {
           onClick={() => setUser(null)}
           className="mt-auto inline-flex items-center justify-center rounded-md bg-red-500 hover:bg-red-600 text-sm font-medium px-3 py-2 transition"
         >
-          Logout
+          로그아웃
         </button>
       </nav>
 
-      {/* Main content */}
+      {/* 메인 콘텐츠 */}
       <main className="flex-1 px-8 py-6 bg-slate-50">
         <Routes>
           <Route path="/" element={<Dashboard />} />
