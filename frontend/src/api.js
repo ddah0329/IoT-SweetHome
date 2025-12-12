@@ -1,3 +1,4 @@
+// frontend/src/api.js
 const API_BASE = '/restapi/api';
 
 async function request(path, options = {}) {
@@ -15,33 +16,57 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  login: (email, password) =>
-    request('/users/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    }),
-  register: (email, password, name) =>
-    request('/users/register', {
-      method: 'POST',
-      body: JSON.stringify({ email, password, name }),
-    }),
-  getRooms: () => request('/rooms'),
-  getDevices: () => request('/devices'),
-  toggleDevice: (id) =>
-    request(`/devices/${id}/toggle`, { method: 'PATCH' }),
-  getScenes: () => request('/scenes'),
-  applyScene: (id) =>
-    request(`/scenes/${id}/apply`, { method: 'POST' }),
-  getSchedules: () => request('/schedules'),
-  getEnergySummary: (from, to) => {
-    const params = new URLSearchParams();
-    if (from) params.append('from', from);
-    if (to) params.append('to', to);
-    return request(`/energy/summary?${params.toString()}`);
-  },
-  createRoom: (name, description, userId) =>
-    request('/rooms', {
-      method: 'POST',
-      body: JSON.stringify({ name, description, userId }),
-    }),
+    // User
+    login: (email, password) =>
+        request('/users/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+        }),
+    register: (email, password, name) =>
+        request('/users/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, name }),
+        }),
+
+    // Rooms
+    getRooms: () => request('/rooms'),
+    createRoom: (name, description, userId) =>
+        request('/rooms', {
+        method: 'POST',
+        body: JSON.stringify({ name, description, userId }),
+        }),
+    deleteRoom: (id) =>
+        request(`/rooms/${id}`, {
+        method: 'DELETE',
+        }),
+
+    // Devices
+    getDevices: () => request('/devices'),
+    createDevice: (name, type, roomId) =>
+        request('/devices', {
+        method: 'POST',
+        body: JSON.stringify({ name, type, roomId }),
+        }),
+    toggleDevice: (id) =>
+        request(`/devices/${id}/toggle`, { method: 'PATCH' }),
+    deleteDevice: (id) =>
+        request(`/devices/${id}`, {
+        method: 'DELETE',
+        }),
+
+    // Scenes
+    getScenes: () => request('/scenes'),
+    applyScene: (id) =>
+        request(`/scenes/${id}/apply`, { method: 'POST' }),
+
+    // Schedules
+    getSchedules: () => request('/schedules'),
+
+    // Energy
+    getEnergySummary: (from, to) => {
+        const params = new URLSearchParams();
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
+        return request(`/energy/summary?${params.toString()}`);
+    },
 };

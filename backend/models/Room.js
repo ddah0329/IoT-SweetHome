@@ -1,4 +1,5 @@
-// backend/models/Room.js
+// backend/models/Rooms.js
+
 module.exports = (sequelize, DataTypes) => {
     const Room = sequelize.define(
       'Room',
