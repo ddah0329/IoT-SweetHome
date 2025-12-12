@@ -6,7 +6,7 @@ IoT-SweetHome은 React + Node.js + MySQL 기반의 **스마트홈 자동화 플�
 디바이스는 **전력 소비량(powerW)** 기반으로 ON/OFF 시 실제 **에너지 사용량(kWh)** 이 자동 계산되며,
 스케줄(Schedule)을 통해 특정 시간에 자동으로 켜고 끌 수 있습니다.
 
-또한 씬(Scene)을 이용하여 여러 디바이스 상태를 한 번에 전환하는 자동화 구성도 가능합니다.
+또한 모드(Scene)을 이용하여 여러 디바이스 상태를 한 번에 전환하는 자동화 구성도 가능합니다.
 
 ---
 
@@ -199,8 +199,8 @@ User (1) ─── (N) Scene
 
 | Method | Endpoint            | 설명   |
 | ------ | ------------------- | ---- |
-| POST   | `/scenes`           | 씬 생성 |
-| POST   | `/scenes/:id/apply` | 씬 적용 |
+| POST   | `/scenes`           | 모드 생성 |
+| POST   | `/scenes/:id/apply` | 모드 적용 |
 
 ---
 
@@ -279,25 +279,29 @@ Vite 개발 서버 포트: **5173**
 
 ---
 
-# 📸 **8. 스크린샷 섹션 (Optional)**
-
-아래는 GitHub에 올릴 때 사용 가능한 예시:
-
+# 📸 **8. 화면**
 ```
 ## 📸 Screenshots
 
-### 🔐 로그인 화면
-(이미지 추가)
+### 🔐 대시보드 화면
+![대시보드 화면](assets/dashboard.png)
 
 ### 🏠 방 목록 페이지
-(이미지 추가)
+![방 목록 화면](assets/room.png)
 
 ### 💡 디바이스 관리 페이지
-(이미지 추가)
+![디바이스 화면](assets/device.png)
+
+### 📊 센서 데이터
+![센서 화면](assets/sensor.png)
+
+### 🎬 모드 페이지
+![모드 화면](assets/scene.png)
 
 ### ⏰ 스케줄 설정 페이지
-(이미지 추가)
+![스케줄 화면](assets/schedule.png)
 
 ### ⚡ 에너지 사용량 분석 페이지
-(이미지 추가)
+![에너지 사용량 분석 화면](assets/energy.png)
+
 ```
