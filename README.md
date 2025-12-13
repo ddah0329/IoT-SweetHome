@@ -1,10 +1,3 @@
-아래는 요청하신 것처럼 **지금 주신 스타일 그대로**,
-👉 **포트폴리오 / GitHub README에 바로 써도 되는 완성형 Markdown**으로 다시 정리한 버전입니다.
-(구조, 톤, 이모지, 번호 체계 유지)
-
----
-
-````md
 # 🏠 **IoT-SweetHome – 스마트홈 자동 제어 시스템**
 
 **IoT-SweetHome**은 React + Node.js + MySQL 기반의  
