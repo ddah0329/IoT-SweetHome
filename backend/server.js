@@ -30,22 +30,109 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'IoT-SweetHome' });
 });
 
+// ---------- 공용 유틸 ----------
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+// 센서 타입별 “현실적인” 변화량(5초 단위) 설정
+// - 온도/습도는 미세하게 흔들리도록(랜덤워크)
+// - 조도도 완만하게 변화
+// - 모션은 대부분 0, 가끔 1로 튀었다가 다시 0으로 돌아오게
+function nextSensorValue(sensor) {
+  const { type, unit, minValue, maxValue, value } = sensor;
+
+  // 모션 (bool): "가끔 감지" 시나리오
+  if (unit === 'bool' || type === 'motion') {
+    // 0 -> 1 확률(약 5%), 1 -> 0 확률(약 60%)로 빠르게 내려오게
+    if (Number(value) >= 1) {
+      return Math.random() < 0.6 ? 0 : 1;
+    }
+    return Math.random() < 0.05 ? 1 : 0;
+  }
+
+  // 연속값 센서: 랜덤워크(현실 반영)
+  let step = 0.0;
+
+  if (type === 'temperature') {
+    // 5초마다 약 ±0.05°C 수준
+    step = (Math.random() - 0.5) * 0.10;
+  } else if (type === 'humidity') {
+    // 5초마다 약 ±0.2% 수준
+    step = (Math.random() - 0.5) * 0.40;
+  } else if (type === 'light') {
+    // 5초마다 약 ±5 lx 수준
+    step = (Math.random() - 0.5) * 10;
+  } else {
+    // 기타
+    step = (Math.random() - 0.5) * 1.0;
+  }
+
+  // 값이 경계에 가까우면 안쪽으로 살짝 끌어들이기(현실적으로 튀지 않게)
+  let newVal = Number(value) + step;
+
+  const margin = (maxValue - minValue) * 0.05;
+  if (newVal < minValue + margin) newVal += Math.abs(step) * 0.6;
+  if (newVal > maxValue - margin) newVal -= Math.abs(step) * 0.6;
+
+  // 최종 clamp
+  newVal = clamp(newVal, minValue, maxValue);
+
+  // 보기 좋게 소수 자릿수 정리(온도/습도는 1~2자리, 조도는 정수 느낌)
+  if (type === 'temperature') return Math.round(newVal * 10) / 10; // 0.1°C
+  if (type === 'humidity') return Math.round(newVal * 10) / 10;    // 0.1%
+  if (type === 'light') return Math.round(newVal);                 // 정수 lx
+
+  return Math.round(newVal * 100) / 100;
+}
+
 /**
- * 스케줄러 실행 함수
- * - 1분마다 현재 시각(HH:MM)을 기준으로 Schedule 테이블 조회
- * - isActive=true + cron이 일치하는 스케줄 실행
- * - 해당 roomId의 Device들을 켜거나 끄고, 에너지 사용량 기록
- * - 콘솔에 보기 좋은 로그 출력
+ * 센서 자동 측정 루프 (5초마다)
+ * - isActive=true 센서만 업데이트
+ */
+async function startSensorMeasurementLoop() {
+  const { Sensor } = db;
+
+  setInterval(async () => {
+    try {
+      const now = new Date();
+
+      const sensors = await Sensor.findAll({ where: { isActive: true } });
+      if (sensors.length === 0) return;
+
+      console.log(`[SENSOR] 5초 측정: active sensors=${sensors.length}`);
+
+      for (const s of sensors) {
+        const before = s.value;
+        const after = nextSensorValue(s);
+
+        s.value = after;
+        s.lastMeasuredAt = now;
+        await s.save();
+
+        // 너무 시끄러우면 아래 로그를 주석 처리해도 됨
+        console.log(
+          `  ├─ sensorId=${s.id}, type=${s.type}, ${before} -> ${after} ${s.unit}`
+        );
+      }
+    } catch (err) {
+      console.error('[SENSOR] 측정 루프 오류:', err.message);
+    }
+  }, 5000); // 5초마다
+}
+
+/**
+ * 스케줄러 실행 함수 (1분마다)
+ * - Schedule cron(HH:MM) 기준 실행
+ * - Device on/off 및 EnergyLog 기록
  */
 async function startScheduleRunner() {
   const { Schedule, Device, EnergyLog } = db;
 
-  // 디바이스 상태 변경 + 에너지 계산 헬퍼
   async function setDeviceStatusWithEnergy(device, targetStatus) {
     const now = new Date();
     const beforeStatus = device.status;
 
-    // 상태가 동일하면 아무것도 하지 않음
     if (device.status === targetStatus) {
       console.log(
         `[DEVICE] 변경 없음: deviceId=${device.id}, name=${device.name}, status=${device.status}`
@@ -53,7 +140,6 @@ async function startScheduleRunner() {
       return device;
     }
 
-    // OFF -> ON : 켜지면서 lastOnAt 기록
     if (device.status === 'off' && targetStatus === 'on') {
       device.status = 'on';
       device.lastOnAt = now;
@@ -65,7 +151,6 @@ async function startScheduleRunner() {
       return device;
     }
 
-    // ON -> OFF : 사용시간 계산 후 EnergyLog 생성
     if (device.status === 'on' && targetStatus === 'off') {
       let amountKWh = 0;
       let hours = 0;
@@ -88,15 +173,7 @@ async function startScheduleRunner() {
               3
             )}h, power=${powerW}W, used=${amountKWh.toFixed(3)}kWh`
           );
-        } else {
-          console.log(
-            `[ENERGY] deviceId=${device.id}, name=${device.name}, 사용 시간 너무 짧아서 기록 생략`
-          );
         }
-      } else {
-        console.log(
-          `[ENERGY] deviceId=${device.id}, name=${device.name}, lastOnAt가 없어 에너지 계산 불가 (상태만 OFF로 변경)`
-        );
       }
 
       device.status = 'off';
@@ -111,7 +188,6 @@ async function startScheduleRunner() {
       return device;
     }
 
-    // 기타 비정상 상태 전환은 그냥 바꿔줌
     device.status = targetStatus;
     await device.save();
     console.log(
@@ -120,7 +196,6 @@ async function startScheduleRunner() {
     return device;
   }
 
-  // 1분마다 반복 실행
   setInterval(async () => {
     try {
       const now = new Date();
@@ -128,7 +203,6 @@ async function startScheduleRunner() {
       const mm = String(now.getMinutes()).padStart(2, '0');
       const current = `${hh}:${mm}`;
 
-      // 매 분마다 현재 시각 로그 (선택: 너무 시끄러우면 이 줄은 주석 처리해도 됨)
       console.log(`\n[TICK] 현재 시각 ${current} 기준 스케줄 검사`);
 
       const schedules = await Schedule.findAll({
@@ -151,12 +225,6 @@ async function startScheduleRunner() {
 
         const devices = await Device.findAll({ where: { roomId: sch.roomId } });
 
-        if (devices.length === 0) {
-          console.log(
-            `  └ roomId=${sch.roomId} 에 연결된 디바이스가 없습니다.`
-          );
-        }
-
         for (const dev of devices) {
           const target =
             sch.action === 'turn_on'
@@ -177,20 +245,22 @@ async function startScheduleRunner() {
     } catch (err) {
       console.error('[SCHEDULE] 스케줄 처리 중 오류:', err.message);
     }
-  }, 60 * 1000); // 1분마다 실행
+  }, 60 * 1000);
 }
 
 // 서버 포트
 const PORT = 4000;
 
-// DB sync 후 서버 + 스케줄러 시작
+// DB sync 후 서버 + 루프 시작
 db.sequelize
-  .sync({ alter: true }) // 모델 변경사항을 테이블에 반영
+  .sync({ alter: true })
   .then(async () => {
     console.log('DB connected & synced');
 
-    // 스케줄러 시작
-    console.log('스케줄러를 시작합니다. (1분마다 실행)');
+    console.log('센서 자동 측정 루프를 시작합니다. (5초마다)');
+    startSensorMeasurementLoop();
+
+    console.log('스케줄러를 시작합니다. (1분마다)');
     startScheduleRunner();
 
     app.listen(PORT, () => {

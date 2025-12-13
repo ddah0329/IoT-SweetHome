@@ -1,57 +1,66 @@
+아래는 요청하신 것처럼 **지금 주신 스타일 그대로**,
+👉 **포트폴리오 / GitHub README에 바로 써도 되는 완성형 Markdown**으로 다시 정리한 버전입니다.
+(구조, 톤, 이모지, 번호 체계 유지)
+
+---
+
+````md
 # 🏠 **IoT-SweetHome – 스마트홈 자동 제어 시스템**
 
-IoT-SweetHome은 React + Node.js + MySQL 기반의 **스마트홈 자동화 플랫폼**입니다.
-사용자는 방(Room)을 생성하고, 방 안에 디바이스(Device) 및 센서(Sensor)를 추가하여 스마트홈을 구성할 수 있습니다.
+**IoT-SweetHome**은 React + Node.js + MySQL 기반의  
+**스마트홈 자동화 및 관리 플랫폼**입니다.
 
-디바이스는 **전력 소비량(powerW)** 기반으로 ON/OFF 시 실제 **에너지 사용량(kWh)** 이 자동 계산되며,
-스케줄(Schedule)을 통해 특정 시간에 자동으로 켜고 끌 수 있습니다.
+사용자는 방(Room)을 생성하고, 방 안에 디바이스(Device) 및  
+센서(Sensor)를 추가하여 스마트홈 환경을 구성할 수 있습니다.
 
-또한 모드(Scene)을 이용하여 여러 디바이스 상태를 한 번에 전환하는 자동화 구성도 가능합니다.
+디바이스는 **전력 소비량(powerW)** 을 기준으로  
+ON/OFF 시 실제 **에너지 사용량(kWh)** 이 자동 계산되며,  
+스케줄(Schedule)과 모드(Scene)를 통해 자동 제어가 가능합니다.
 
 ---
 
 # 📌 **1. 주요 기능 (Features)**
 
 ## 🌟 **스마트홈 구성 기능**
-
-* 방(Room) 생성 및 관리
-* 디바이스(Device) 추가 (전력 소비량 포함)
-* 센서(Sensor) 연결 (온도/습도/조도 등)
-* Scene 생성 (여러 디바이스를 동시에 제어하는 장면 구성)
+- 방(Room) 생성 및 관리
+- 디바이스(Device) 추가 (전력 소비량 포함)
+- 센서(Sensor) 연결 (온도 / 습도 / 조도 등)
+- Scene 생성  
+  → 여러 디바이스 상태를 한 번에 제어
 
 ---
 
 ## ⚡ **에너지 사용량 자동 기록**
 
-디바이스의 상태가 **ON → OFF** 로 변경될 때:
+디바이스 상태가 **ON → OFF** 로 변경될 때:
 
-```
-사용시간(h) = (now - lastOnAt)
+```txt
+사용시간(h) = now - lastOnAt
 사용량(kWh) = powerW(W) / 1000 × 사용시간
-```
+````
 
-→ MySQL `EnergyLog` 테이블에 자동 저장
-→ 에너지 요약 페이지에서 기간별 사용량 조회 가능
+* MySQL `EnergyLog` 테이블에 자동 저장
+* 기간별 / 디바이스별 에너지 사용량 조회 가능
 
 ---
 
 ## ⏰ **스케줄 자동화 엔진**
 
-백엔드에서 1분마다 다음을 수행:
+백엔드에서 **1분 주기**로 실행:
 
 * 현재 시간(`HH:MM`)과 일치하는 스케줄 조회
-* 방(Room) 내 모든 디바이스 상태 변경
-* 필요 시 에너지 사용량 자동 계산
+* 방(Room) 내 모든 디바이스 자동 ON / OFF
+* OFF 시 에너지 사용량 자동 계산
 
 ---
 
 ## 🖥 **프론트엔드 UI**
 
-* React + TailwindCSS 기반 Responsive UI
-* 로그인/회원가입
-* 방/디바이스/센서 CRUD 화면
-* 스케줄 생성 UI
-* Scene GUI
+* React + Tailwind CSS 기반 반응형 UI
+* 로그인 / 회원가입
+* 방 / 디바이스 / 센서 CRUD
+* 스케줄 설정 UI
+* Scene(모드) 관리 화면
 * 에너지 사용량 분석 페이지
 
 ---
@@ -70,18 +79,18 @@ IoT-SweetHome은 React + Node.js + MySQL 기반의 **스마트홈 자동화 플�
 * **Node.js + Express**
 * **Sequelize ORM**
 * **MySQL**
-* Background Scheduler (setInterval 기반)
+* Background Scheduler (`setInterval` 기반)
 
 ## Database
 
 * MySQL 8.x
-* Sequelize 기반 모델/관계 정의
+* Sequelize 모델 및 관계 정의
 
 ---
 
 # 📁 **3. 프로젝트 구조 (Project Structure)**
 
-```
+```txt
 IoT-SweetHome/
 │
 ├── backend/
@@ -120,7 +129,7 @@ IoT-SweetHome/
 
 # 🔗 **4. ERD (Entity Relationship Diagram)**
 
-```
+```txt
 User (1) ─── (N) Room ─── (N) Device ─── (N) Sensor
                          │
                          └── (N) EnergyLog
@@ -129,22 +138,22 @@ Room (1) ─── (N) Schedule
 User (1) ─── (N) Scene
 ```
 
-### 모델 간 관계 요약
+### 📊 모델 관계 요약
 
-| 모델                 | 관계  |
-| ------------------ | --- |
-| User – Room        | 1:N |
-| Room – Device      | 1:N |
-| Device – Sensor    | 1:N |
-| Device – EnergyLog | 1:N |
-| Room – Schedule    | 1:N |
-| User – Scene       | 1:N |
+| 관계                 | 설명    |
+| ------------------ | ----- |
+| User – Room        | 1 : N |
+| Room – Device      | 1 : N |
+| Device – Sensor    | 1 : N |
+| Device – EnergyLog | 1 : N |
+| Room – Schedule    | 1 : N |
+| User – Scene       | 1 : N |
 
 ---
 
-# 📡 **5. API 명세서 (API Specification)**
+# 📡 **5. API 명세 (API Specification)**
 
-## ✔ Users (`/users`)
+## 👤 Users (`/users`)
 
 | Method | Endpoint          | 설명     |
 | ------ | ----------------- | ------ |
@@ -154,30 +163,30 @@ User (1) ─── (N) Scene
 
 ---
 
-## ✔ Rooms (`/rooms`)
+## 🏠 Rooms (`/rooms`)
 
-| Method | Endpoint             | 설명         |
-| ------ | -------------------- | ---------- |
-| GET    | `/rooms`             | 방 목록       |
-| POST   | `/rooms`             | 방 생성       |
-| GET    | `/rooms/:id`         | 방 상세       |
-| GET    | `/rooms/:id/devices` | 방의 디바이스 목록 |
-
----
-
-## ✔ Devices (`/devices`)
-
-| Method | Endpoint              | 설명                    |
-| ------ | --------------------- | --------------------- |
-| GET    | `/devices`            | 디바이스 목록               |
-| POST   | `/devices`            | 디바이스 생성               |
-| GET    | `/devices/:id`        | 디바이스 상세               |
-| PUT    | `/devices/:id`        | 수정                    |
-| PATCH  | `/devices/:id/toggle` | ON/OFF 토글 (에너지 기록 포함) |
+| Method | Endpoint             | 설명        |
+| ------ | -------------------- | --------- |
+| GET    | `/rooms`             | 방 목록      |
+| POST   | `/rooms`             | 방 생성      |
+| GET    | `/rooms/:id`         | 방 상세      |
+| GET    | `/rooms/:id/devices` | 방 디바이스 목록 |
 
 ---
 
-## ✔ Sensors (`/sensors`)
+## 💡 Devices (`/devices`)
+
+| Method | Endpoint              | 설명                 |
+| ------ | --------------------- | ------------------ |
+| GET    | `/devices`            | 디바이스 목록            |
+| POST   | `/devices`            | 디바이스 생성            |
+| GET    | `/devices/:id`        | 디바이스 상세            |
+| PUT    | `/devices/:id`        | 디바이스 수정            |
+| PATCH  | `/devices/:id/toggle` | ON/OFF 토글 (에너지 기록) |
+
+---
+
+## 🌡 Sensors (`/sensors`)
 
 | Method | Endpoint       | 설명        |
 | ------ | -------------- | --------- |
@@ -186,38 +195,38 @@ User (1) ─── (N) Scene
 
 ---
 
-## ✔ Schedules (`/schedules`)
+## ⏰ Schedules (`/schedules`)
 
-| Method | Endpoint                | 설명     |
-| ------ | ----------------------- | ------ |
-| POST   | `/schedules`            | 스케줄 생성 |
-| PATCH  | `/schedules/:id/toggle` | 활성/비활성 |
-
----
-
-## ✔ Scenes (`/scenes`)
-
-| Method | Endpoint            | 설명   |
-| ------ | ------------------- | ---- |
-| POST   | `/scenes`           | 모드 생성 |
-| POST   | `/scenes/:id/apply` | 모드 적용 |
+| Method | Endpoint                | 설명       |
+| ------ | ----------------------- | -------- |
+| POST   | `/schedules`            | 스케줄 생성   |
+| PATCH  | `/schedules/:id/toggle` | 활성 / 비활성 |
 
 ---
 
-## ✔ Energy (`/energy`)
+## 🎬 Scenes (`/scenes`)
 
-| Method | Endpoint          | 설명           |
-| ------ | ----------------- | ------------ |
-| GET    | `/energy/logs`    | 에너지 로그 조회    |
-| GET    | `/energy/summary` | 디바이스별 에너지 요약 |
+| Method | Endpoint            | 설명       |
+| ------ | ------------------- | -------- |
+| POST   | `/scenes`           | Scene 생성 |
+| POST   | `/scenes/:id/apply` | Scene 적용 |
 
 ---
 
-# ⚙️ **6. 동작 방식 (System Flow)**
+## ⚡ Energy (`/energy`)
 
-## ▶ 디바이스 상태 변경 흐름
+| Method | Endpoint          | 설명     |
+| ------ | ----------------- | ------ |
+| GET    | `/energy/logs`    | 에너지 로그 |
+| GET    | `/energy/summary` | 에너지 요약 |
 
-```
+---
+
+# ⚙️ **6. 시스템 동작 흐름 (System Flow)**
+
+## ▶ 디바이스 상태 변경
+
+```txt
 PATCH /devices/:id/toggle
     ↓
 Device.status 변경
@@ -233,23 +242,23 @@ EnergyLog INSERT
 
 ## ▶ 스케줄 자동화 흐름
 
-```
+```txt
 server.js
-setInterval(매 1분):
+setInterval (1분):
     현재 HH:MM 계산
     ↓
-Schedule(cron === HH:MM && isActive=true) 조회
+활성 Schedule 조회
     ↓
-roomId의 모든 Device 상태 변경
+Room 내 Device 상태 변경
     ↓
-ON→OFF 시 에너지 기록
+OFF 시 에너지 기록
 ```
 
 ---
 
-# 🚀 **7. 실행 방법 (Run Local Development)**
+# 🚀 **7. 로컬 실행 방법 (Run Local Development)**
 
-## 🔧 1) Backend 실행
+## 🔧 Backend
 
 ```bash
 cd backend
@@ -257,11 +266,11 @@ npm install
 npm run dev
 ```
 
-기본 포트: **4000**
+* 기본 포트: **4000**
 
 ---
 
-## 🎨 2) Frontend 실행
+## 🎨 Frontend
 
 ```bash
 cd frontend
@@ -269,35 +278,41 @@ npm install
 npm run dev
 ```
 
-Vite 개발 서버 포트: **5173**
+* Vite 포트: **5173**
+* API 프록시:
 
-프록시 설정으로 모든 API 요청은 자동으로:
-
-```
+```txt
 /restapi/api/* → localhost:4000/restapi/api/*
 ```
 
 ---
 
-# 📸 **8. 화면**
+# 📸 **8. 화면 (Screenshots)**
 
-### 🔐 대시보드 화면
-![대시보드 화면](assets/dashboard.png)
+### 🔐 대시보드
 
-### 🏠 방 목록 페이지
-![방 목록 화면](assets/room.png)
+![대시보드](assets/dashboard.png)
 
-### 💡 디바이스 관리 페이지
-![디바이스 화면](assets/device.png)
+### 🏠 방 목록
 
-### 📊 센서 데이터
-![센서 화면](assets/sensor.png)
+![방 목록](assets/room.png)
 
-### 🎬 모드 페이지
-![모드 화면](assets/scene.png)
+### 💡 디바이스 관리
 
-### ⏰ 스케줄 설정 페이지
-![스케줄 화면](assets/schedule.png)
+![디바이스](assets/device.png)
 
-### ⚡ 에너지 사용량 분석 페이지
-![에너지 사용량 분석 화면](assets/energy.png)
+### 🌡 센서 데이터
+
+![센서](assets/sensor.png)
+
+### 🎬 Scene 관리
+
+![Scene](assets/scene.png)
+
+### ⏰ 스케줄 설정
+
+![스케줄](assets/schedule.png)
+
+### ⚡ 에너지 사용량 분석
+
+![에너지](assets/energy.png)

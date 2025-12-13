@@ -56,16 +56,25 @@ export const api = {
 
   // 센서
   getSensors: () => request('/sensors'),
-  createSensor: (type, value, unit, deviceId) =>
+
+  // 센서 생성: 이제 unit/min/max/value는 백엔드가 자동 처리
+  createSensor: (type, deviceId) =>
     request('/sensors', {
       method: 'POST',
-      body: JSON.stringify({ type, value, unit, deviceId }),
+      body: JSON.stringify({ type, deviceId }),
     }),
+
   updateSensorValue: (id, value) =>
     request(`/sensors/${id}`, {
       method: 'PUT',
       body: JSON.stringify({ value }),
     }),
+
+  toggleSensor: (id) =>
+    request(`/sensors/${id}/toggle`, {
+      method: 'PATCH',
+    }),
+
   deleteSensor: (id) =>
     request(`/sensors/${id}`, {
       method: 'DELETE',

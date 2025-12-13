@@ -1,5 +1,5 @@
 // frontend/src/pages/SensorsPage.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 
 export default function SensorsPage() {
@@ -8,8 +8,6 @@ export default function SensorsPage() {
   const [error, setError] = useState('');
 
   const [newType, setNewType] = useState('temperature');
-  const [newUnit, setNewUnit] = useState('°C');
-  const [newValue, setNewValue] = useState('0');
   const [newDeviceId, setNewDeviceId] = useState('');
 
   const loadSensors = async () => {
@@ -27,15 +25,29 @@ export default function SensorsPage() {
 
   const loadAll = async () => {
     try {
+      setError('');
       await Promise.all([loadSensors(), loadDevices()]);
     } catch (err) {
       setError(err.message);
     }
   };
 
+  // 최초 로드 + 5초마다 측정값 반영(폴링)
   useEffect(() => {
     loadAll();
+
+    const timer = setInterval(() => {
+      loadSensors().catch(() => {});
+    }, 5000);
+
+    return () => clearInterval(timer);
   }, []);
+
+  const deviceNameMap = useMemo(() => {
+    const map = new Map();
+    devices.forEach((d) => map.set(d.id, d.name));
+    return map;
+  }, [devices]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -43,25 +55,20 @@ export default function SensorsPage() {
       setError('먼저 디바이스를 하나 이상 생성해야 합니다.');
       return;
     }
+
     try {
       setError('');
-      await api.createSensor(
-        newType,
-        Number(newValue),
-        newUnit,
-        Number(newDeviceId)
-      );
-      setNewValue('0');
+      await api.createSensor(newType, Number(newDeviceId));
       await loadSensors();
     } catch (err) {
       setError(err.message);
     }
   };
 
-  const handleUpdateValue = async (id, value) => {
+  const handleToggle = async (id) => {
     try {
       setError('');
-      await api.updateSensorValue(id, Number(value));
+      await api.toggleSensor(id);
       await loadSensors();
     } catch (err) {
       setError(err.message);
@@ -79,9 +86,9 @@ export default function SensorsPage() {
     }
   };
 
-  const getDeviceName = (deviceId) => {
-    const d = devices.find((dev) => dev.id === deviceId);
-    return d ? d.name : '-';
+  const formatValue = (s) => {
+    if (s.unit === 'bool') return Number(s.value) >= 1 ? '감지(1)' : '미감지(0)';
+    return `${s.value} ${s.unit}`;
   };
 
   return (
@@ -90,7 +97,8 @@ export default function SensorsPage() {
         <div>
           <h1 className="text-2xl font-semibold">센서</h1>
           <p className="text-sm text-slate-500">
-            온도/습도/모션 등 센서를 디바이스에 연결하여 관리합니다.
+            센서는 5초마다 자동 측정되며(백엔드), 프론트는 5초마다 갱신됩니다.
+            타입별 단위/범위는 자동 적용됩니다.
           </p>
         </div>
       </div>
@@ -102,49 +110,22 @@ export default function SensorsPage() {
         onSubmit={handleCreate}
         className="mb-6 flex flex-col xl:flex-row gap-3 xl:items-end bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm"
       >
-        <div className="w-full xl:w-48">
-          <label className="block text-xs text-slate-600 mb-1">
-            센서 타입
-          </label>
+        <div className="w-full xl:w-56">
+          <label className="block text-xs text-slate-600 mb-1">센서 타입</label>
           <select
             className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={newType}
             onChange={(e) => setNewType(e.target.value)}
           >
-            <option value="temperature">온도</option>
-            <option value="humidity">습도</option>
-            <option value="motion">모션</option>
-            <option value="light">조도</option>
-            <option value="etc">기타</option>
+            <option value="temperature">온도(°C)</option>
+            <option value="humidity">습도(%)</option>
+            <option value="motion">모션(bool)</option>
+            <option value="light">조도(lx)</option>
+            <option value="etc">기타(unit)</option>
           </select>
-        </div>
-
-        <div className="w-full xl:w-32">
-          <label className="block text-xs text-slate-600 mb-1">
-            단위
-          </label>
-          <select
-            className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            value={newUnit}
-            onChange={(e) => setNewUnit(e.target.value)}
-          >
-            <option value="°C">°C</option>
-            <option value="%">%</option>
-            <option value="lx">lx</option>
-            <option value="bool">bool</option>
-          </select>
-        </div>
-
-        <div className="w-full xl:w-32">
-          <label className="block text-xs text-slate-600 mb-1">
-            초기 값
-          </label>
-          <input
-            className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            value={newValue}
-            onChange={(e) => setNewValue(e.target.value)}
-            type="number"
-          />
+          <p className="text-[11px] text-slate-500 mt-1">
+            단위/최소/최대는 타입에 따라 자동으로 지정됩니다.
+          </p>
         </div>
 
         <div className="flex-1">
@@ -180,43 +161,53 @@ export default function SensorsPage() {
         <table className="min-w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="px-3 py-2 text-left font-medium text-slate-600">
-                ID
-              </th>
-              <th className="px-3 py-2 text-left font-medium text-slate-600">
-                타입
-              </th>
-              <th className="px-3 py-2 text-left font-medium text-slate-600">
-                값
-              </th>
-              <th className="px-3 py-2 text-left font-medium text-slate-600">
-                단위
-              </th>
-              <th className="px-3 py-2 text-left font-medium text-slate-600">
-                디바이스
-              </th>
-              <th className="px-3 py-2 text-left font-medium text-slate-600">
-                동작
-              </th>
+              <th className="px-3 py-2 text-left font-medium text-slate-600">ID</th>
+              <th className="px-3 py-2 text-left font-medium text-slate-600">타입</th>
+              <th className="px-3 py-2 text-left font-medium text-slate-600">값</th>
+              <th className="px-3 py-2 text-left font-medium text-slate-600">범위</th>
+              <th className="px-3 py-2 text-left font-medium text-slate-600">디바이스</th>
+              <th className="px-3 py-2 text-left font-medium text-slate-600">상태</th>
+              <th className="px-3 py-2 text-left font-medium text-slate-600">동작</th>
             </tr>
           </thead>
           <tbody>
             {sensors.map((s) => (
-              <tr
-                key={s.id}
-                className="border-b border-slate-100 last:border-b-0"
-              >
+              <tr key={s.id} className="border-b border-slate-100 last:border-b-0">
                 <td className="px-3 py-2">{s.id}</td>
                 <td className="px-3 py-2">{s.type}</td>
                 <td className="px-3 py-2">
-                  <InlineValueEditor
-                    sensor={s}
-                    onSave={handleUpdateValue}
-                  />
+                  <span className="font-medium">{formatValue(s)}</span>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    마지막 측정: {s.lastMeasuredAt ? new Date(s.lastMeasuredAt).toLocaleString() : '-'}
+                  </div>
                 </td>
-                <td className="px-3 py-2">{s.unit}</td>
-                <td className="px-3 py-2">{getDeviceName(s.deviceId)}</td>
                 <td className="px-3 py-2">
+                  {s.minValue} ~ {s.maxValue} {s.unit}
+                </td>
+                <td className="px-3 py-2">
+                  {deviceNameMap.get(s.deviceId) || `Device#${s.deviceId}`}
+                </td>
+                <td className="px-3 py-2">
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                      s.isActive
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {s.isActive ? 'ON(측정중)' : 'OFF(정지)'}
+                  </span>
+                </td>
+                <td className="px-3 py-2 space-x-2">
+                  <button
+                    onClick={() => handleToggle(s.id)}
+                    className={`inline-flex items-center rounded-md text-white text-xs font-medium px-3 py-1.5 transition ${
+                      s.isActive ? 'bg-slate-700 hover:bg-slate-800' : 'bg-blue-600 hover:bg-blue-500'
+                    }`}
+                  >
+                    {s.isActive ? '끄기' : '켜기'}
+                  </button>
+
                   <button
                     onClick={() => handleDelete(s.id)}
                     className="inline-flex items-center rounded-md bg-red-500 hover:bg-red-600 text-white text-xs font-medium px-3 py-1.5 transition"
@@ -229,10 +220,7 @@ export default function SensorsPage() {
 
             {sensors.length === 0 && (
               <tr>
-                <td
-                  colSpan={6}
-                  className="px-3 py-6 text-center text-slate-400"
-                >
+                <td colSpan={7} className="px-3 py-6 text-center text-slate-400">
                   등록된 센서가 없습니다. 위 폼을 이용해 센서를 추가해 보세요.
                 </td>
               </tr>
@@ -240,27 +228,6 @@ export default function SensorsPage() {
           </tbody>
         </table>
       </div>
-    </div>
-  );
-}
-
-function InlineValueEditor({ sensor, onSave }) {
-  const [editingValue, setEditingValue] = useState(sensor.value);
-
-  return (
-    <div className="flex items-center gap-2">
-      <input
-        className="w-20 rounded-md border border-slate-300 px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-        type="number"
-        value={editingValue}
-        onChange={(e) => setEditingValue(e.target.value)}
-      />
-      <button
-        onClick={() => onSave(sensor.id, editingValue)}
-        className="inline-flex items-center rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium px-2.5 py-1 transition"
-      >
-        저장
-      </button>
     </div>
   );
 }
