@@ -1,49 +1,53 @@
 # 🏠 **IoT-SweetHome – 스마트홈 자동 제어 시스템**
 
-**IoT-SweetHome**은 React + Node.js + MySQL 기반의  
+**IoT-SweetHome**은 **React + Node.js + MySQL** 기반의
 **스마트홈 자동화 및 관리 플랫폼**입니다.
 
-사용자는 방(Room)을 생성하고, 방 안에 디바이스(Device) 및  
-센서(Sensor)를 추가하여 스마트홈 환경을 구성할 수 있습니다.
+사용자는 방(Room)을 생성하고, 방 안에 **디바이스(Device)** 및
+**센서(Sensor)** 를 추가하여 스마트홈 환경을 구성할 수 있습니다.
 
-디바이스는 **전력 소비량(powerW)** 을 기준으로  
-ON/OFF 시 실제 **에너지 사용량(kWh)** 이 자동 계산되며,  
-스케줄(Schedule)과 모드(Scene)를 통해 자동 제어가 가능합니다.
+디바이스는 **전력 소비량(powerW)** 을 기준으로
+ON/OFF 시 실제 **에너지 사용량(kWh)** 이 자동 계산되며,
+**스케줄(Schedule)** 과 **씬(Scene)** 을 통해 자동 제어가 가능합니다.
 
 ---
 
 # 📌 **1. 주요 기능 (Features)**
 
 ## 🌟 **스마트홈 구성 기능**
-- 방(Room) 생성 및 관리
-- 디바이스(Device) 추가 (전력 소비량 포함)
-- 센서(Sensor) 연결 (온도 / 습도 / 조도 등)
-- Scene 생성  
+
+* 방(Room) 생성 및 관리
+* 디바이스(Device) 추가 및 관리
+  → 전력 소비량(W) 설정
+* 센서(Sensor) 연결
+  → 온도 / 습도 / 조도 / 모션 등
+* Scene(모드) 생성
   → 여러 디바이스 상태를 한 번에 제어
 
 ---
 
 ## ⚡ **에너지 사용량 자동 기록**
 
-디바이스 상태가 **ON → OFF** 로 변경될 때:
+디바이스 상태가 **ON → OFF** 로 변경될 때 자동 계산:
 
 ```txt
 사용시간(h) = now - lastOnAt
 사용량(kWh) = powerW(W) / 1000 × 사용시간
-````
+```
 
 * MySQL `EnergyLog` 테이블에 자동 저장
-* 기간별 / 디바이스별 에너지 사용량 조회 가능
+* 기간별 / 디바이스별 에너지 사용량 조회
+* 일자별 합계 및 TOP 사용 디바이스 제공
 
 ---
 
 ## ⏰ **스케줄 자동화 엔진**
 
-백엔드에서 **1분 주기**로 실행:
+백엔드에서 **1분 주기**로 실행되는 자동화 로직:
 
-* 현재 시간(`HH:MM`)과 일치하는 스케줄 조회
+* 현재 시간(HH:MM)과 일치하는 스케줄 조회
 * 방(Room) 내 모든 디바이스 자동 ON / OFF
-* OFF 시 에너지 사용량 자동 계산
+* OFF 시 에너지 사용량 자동 기록
 
 ---
 
@@ -175,25 +179,26 @@ User (1) ─── (N) Scene
 | POST   | `/devices`            | 디바이스 생성            |
 | GET    | `/devices/:id`        | 디바이스 상세            |
 | PUT    | `/devices/:id`        | 디바이스 수정            |
-| PATCH  | `/devices/:id/toggle` | ON/OFF 토글 (에너지 기록) |
+| PATCH  | `/devices/:id/toggle` | ON/OFF 토글 + 에너지 기록 |
 
 ---
 
 ## 🌡 Sensors (`/sensors`)
 
-| Method | Endpoint       | 설명        |
-| ------ | -------------- | --------- |
-| POST   | `/sensors`     | 센서 생성     |
-| PUT    | `/sensors/:id` | 센서 값 업데이트 |
+| Method | Endpoint              | 설명        |
+| ------ | --------------------- | --------- |
+| POST   | `/sensors`            | 센서 생성     |
+| PUT    | `/sensors/:id`        | 센서 값 수정   |
+| PATCH  | `/sensors/:id/toggle` | 센서 ON/OFF |
 
 ---
 
 ## ⏰ Schedules (`/schedules`)
 
-| Method | Endpoint                | 설명       |
-| ------ | ----------------------- | -------- |
-| POST   | `/schedules`            | 스케줄 생성   |
-| PATCH  | `/schedules/:id/toggle` | 활성 / 비활성 |
+| Method | Endpoint                | 설명     |
+| ------ | ----------------------- | ------ |
+| POST   | `/schedules`            | 스케줄 생성 |
+| PATCH  | `/schedules/:id/toggle` | 활성/비활성 |
 
 ---
 
@@ -208,10 +213,12 @@ User (1) ─── (N) Scene
 
 ## ⚡ Energy (`/energy`)
 
-| Method | Endpoint          | 설명     |
-| ------ | ----------------- | ------ |
-| GET    | `/energy/logs`    | 에너지 로그 |
-| GET    | `/energy/summary` | 에너지 요약 |
+| Method | Endpoint          | 설명          |
+| ------ | ----------------- | ----------- |
+| GET    | `/energy/logs`    | 에너지 로그      |
+| GET    | `/energy/summary` | 에너지 요약      |
+| GET    | `/energy/daily`   | 일자별 합계      |
+| GET    | `/energy/top`     | TOP 사용 디바이스 |
 
 ---
 
@@ -225,8 +232,8 @@ PATCH /devices/:id/toggle
 Device.status 변경
     ↓
 ON → OFF 인 경우
-    사용시간 = now - lastOnAt
-    kWh = powerW / 1000 × 사용시간
+    사용시간 계산
+    kWh 계산
     ↓
 EnergyLog INSERT
 ```
@@ -238,7 +245,7 @@ EnergyLog INSERT
 ```txt
 server.js
 setInterval (1분):
-    현재 HH:MM 계산
+    현재 HH:MM 확인
     ↓
 활성 Schedule 조회
     ↓
@@ -261,8 +268,6 @@ npm run dev
 
 * 기본 포트: **4000**
 
----
-
 ## 🎨 Frontend
 
 ```bash
@@ -271,12 +276,9 @@ npm install
 npm run dev
 ```
 
-* Vite 포트: **5173**
-* API 프록시:
-
-```txt
-/restapi/api/* → localhost:4000/restapi/api/*
-```
+* 기본 포트: **5173**
+* API 프록시 설정 필요
+  `/restapi/api → localhost:4000/restapi/api`
 
 ---
 
