@@ -202,7 +202,6 @@ User (1) ─── (N) Scene
 | POST   | `/users/login`    | 로그인    |
 | GET    | `/users/'         | 사용자 목록 |
 | GET    | `/users/:id`      | 사용자 상세 |
-| 
 
 ---
 
@@ -235,19 +234,24 @@ User (1) ─── (N) Scene
 | Method | Endpoint              | 설명        |
 | ------ | --------------------- | --------- |
 | GET   | `/sensors`            | 센서 목록 |
-| POST   | `/sensors`            | 센서 생성 (요청: type, deviceId / 단위·범위는 서버 스펙으로 강제)     |
-| GET    | `/sensors/:id`        | 센서 상세 조회 (+ 디바이스 이름 name 포함)   |
-| PUT    | `/sensors/:id`        | 센서 값 수정 (요청: value / min~max 범위 clamp + lastMeasuredAt 갱신)   |
-| PATCH  | `/sensors/:id/toggle` | 센서 ON/OFF 토글 (isActive 반전) |
-| DELETE | `/sensors/:id
+| POST   | `/sensors`            | 센서 생성 (타입 기반 단위/범위 자동) |
+| GET    | `/sensors/:id`        | 센서 상세 |
+| PUT    | `/sensors/:id`        | 센서 값 수정 (범위 강제) |
+| PATCH  | `/sensors/:id/toggle` | 센서 ON/OFF |
+| DELETE | `/sensors/:id         | 센서 삭제 |
 ---
 
 ## ⏰ Schedules (`/schedules`)
 
 | Method | Endpoint                | 설명     |
 | ------ | ----------------------- | ------ |
-| POST   | `/schedules`            | 스케줄 생성 |
+| GET   | `/schedules`            | 스케줄 목록 |
 | PATCH  | `/schedules/:id/toggle` | 활성/비활성 |
+| GET  | `/schedules/:id` | 스케줄 상세 |
+| GET | `/schedules/room/:roomId` | 방별 스케줄 목록 |
+| POST | `/schedules`            | 스케줄 생성 |
+| PUT |` /schedules/:id` | 스케줄 수정 |
+| DELETE |` /schedules/:id` | 스케줄 삭제 |
 
 ---
 
@@ -257,21 +261,23 @@ User (1) ─── (N) Scene
 | ------ | ------------------- | -------- |
 | POST   | `/scenes`           | Scene 생성 |
 | POST   | `/scenes/:id/apply` | Scene 적용 |
-
+| GET | `/scenes` | Scene 목록 |
+| GET | `/scenes/:id` | Scene 상세 |
+| GET | `/scenes/:id/preview` | Scene 구성 미리보기 |
+| PUT | `/scenes/:id` | Scene 수정 |
+| DELETE | `/scenes/:id` | Scene 삭제 |
 ---
 
 ## ⚡ Energy (`/energy`)
 
-| Method | Endpoint          | 설명          |
-| ------ | ----------------- | ----------- |
-| GET    | `/energy/logs`    | 에너지 로그      |
-| GET    | `/energy/summary` | 에너지 요약      |
-| GET    | `/energy/daily`   | 일자별 합계      |
-| GET    | `/energy/top`     | TOP 사용 디바이스 |
+| Method | Endpoint            | 설명       |
+| ------ | ------------------- | -------- |너| GET    | `/energy/summary` | 에너GET /energy/logs 에너지 로그 목록
+POST /energy/logs 에너지 로그 수동 추가(테스트용)
 
----
-
-# ⚙️ **6. 시스템 동작 흐름 (System Flow)**
+GET /energy/summary 전체 요약
+GET /energy/device/:deviceId/summary 디바이스별 요약
+GET /energy/daily 일자별 합계
+GET /energy/top?limit=5 TOP 사용 디바이스m Flow)**
 
 ## ▶ 디바이스 상태 변경
 
