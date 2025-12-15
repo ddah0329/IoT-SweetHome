@@ -271,13 +271,13 @@ User (1) ─── (N) Scene
 ## ⚡ Energy (`/energy`)
 
 | Method | Endpoint            | 설명       |
-| ------ | ------------------- | -------- |너| GET    | `/energy/summary` | 에너GET /energy/logs 에너지 로그 목록
-POST /energy/logs 에너지 로그 수동 추가(테스트용)
-
-GET /energy/summary 전체 요약
-GET /energy/device/:deviceId/summary 디바이스별 요약
-GET /energy/daily 일자별 합계
-GET /energy/top?limit=5 TOP 사용 디바이스m Flow)**
+| ------ | ------------------- | -------- |
+| GET | `/energy/logs` | 에너지 로그 목록 |
+| POST | `/energy/logs` | 에너지 로그 수동 추가(테스트용) |
+| GET | `/energy/summary` | 전체 요약 |
+| GET | `/energy/device/:deviceId/summary` | 디바이스별 요약 |
+| GET | `/energy/daily` | 일자별 합계 |
+| GET | `/energy/top/limit` | TOP5 사용 디바이스 |
 
 ## ▶ 디바이스 상태 변경
 
