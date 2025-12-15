@@ -1,78 +1,6 @@
 // backend/server.js
-const express = require('express');
-const cors = require('cors');
-const app = express();
+const app = require('./app');
 const db = require('./models');
-
-const userRouter = require('./routes/userRouter');
-const roomRouter = require('./routes/roomRouter');
-const deviceRouter = require('./routes/deviceRouter');
-const sensorRouter = require('./routes/sensorRouter');
-const scheduleRouter = require('./routes/scheduleRouter');
-const sceneRouter = require('./routes/sceneRouter');
-const energyRouter = require('./routes/energyRouter');
-
-app.use(cors());
-app.use(express.json());
-
-// ===============================
-// ✅ API별 이벤트 로그 도구 (핵심)
-// - 라우터에서 req.app.locals.apiLog(TAG, ACTION, JSON)로 호출
-// - password 등 민감정보 자동 마스킹
-// ===============================
-function safeStringify(obj) {
-  try {
-    return JSON.stringify(obj);
-  } catch {
-    return '"[Unserializable]"';
-  }
-}
-function deepMask(obj) {
-  if (obj === null || obj === undefined) return obj;
-  if (Array.isArray(obj)) return obj.map(deepMask);
-  if (typeof obj === 'object') {
-    const out = {};
-    for (const k of Object.keys(obj)) {
-      if (k.toLowerCase().includes('password')) {
-        out[k] = '***';
-      } else if (k.toLowerCase().includes('token')) {
-        out[k] = '***';
-      } else {
-        out[k] = deepMask(obj[k]);
-      }
-    }
-    return out;
-  }
-  return obj;
-}
-function nowKST() {
-  // 서버가 KST가 아닐 수도 있어 문자열로만 맞춰 표시
-  const d = new Date();
-  return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
-}
-
-app.locals.apiLog = (tag, action, payload) => {
-  const masked = deepMask(payload);
-  console.log(`[${tag}] ${action} @ ${nowKST()} :: ${safeStringify(masked)}`);
-};
-
-// (선택) 요청 자체도 보고 싶으면 유지
-// app.use((req, res, next) => {
-//   console.log(`[REQ] ${req.method} ${req.originalUrl}`);
-//   next();
-// });
-
-app.use('/restapi/api/users', userRouter);
-app.use('/restapi/api/rooms', roomRouter);
-app.use('/restapi/api/devices', deviceRouter);
-app.use('/restapi/api/sensors', sensorRouter);
-app.use('/restapi/api/schedules', scheduleRouter);
-app.use('/restapi/api/scenes', sceneRouter);
-app.use('/restapi/api/energy', energyRouter);
-
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'IoT-SweetHome' });
-});
 
 // ---------- 공용 유틸 ----------
 function clamp(v, min, max) {
@@ -142,7 +70,6 @@ async function startScheduleRunner() {
 
   async function setDeviceStatusWithEnergy(device, targetStatus) {
     const now = new Date();
-
     if (device.status === targetStatus) return;
 
     if (device.status === 'off' && targetStatus === 'on') {
@@ -158,22 +85,12 @@ async function startScheduleRunner() {
       let amountKWh = 0;
 
       if (device.lastOnAt) {
-        const hours =
-          (now.getTime() - device.lastOnAt.getTime()) / (1000 * 60 * 60);
+        const hours = (now.getTime() - device.lastOnAt.getTime()) / (1000 * 60 * 60);
         amountKWh = (powerW / 1000) * hours;
 
         if (amountKWh > 0) {
-          await EnergyLog.create({
-            deviceId: device.id,
-            amount: amountKWh,
-            loggedAt: now,
-          });
-
-          console.log(
-            `[ENERGYLOG][AUTO] deviceId=${device.id} used=${amountKWh.toFixed(
-              6
-            )}kWh`
-          );
+          await EnergyLog.create({ deviceId: device.id, amount: amountKWh, loggedAt: now });
+          console.log(`[ENERGYLOG][AUTO] deviceId=${device.id} used=${amountKWh.toFixed(6)}kWh`);
         }
       }
 
@@ -193,14 +110,9 @@ async function startScheduleRunner() {
 
       console.log(`\n[SCHEDULE][TICK] ${current}`);
 
-      const schedules = await Schedule.findAll({
-        where: { cron: current, isActive: true },
-      });
-
+      const schedules = await Schedule.findAll({ where: { cron: current, isActive: true } });
       for (const sch of schedules) {
-        console.log(
-          `[SCHEDULE][RUN] id=${sch.id} name="${sch.name}" action=${sch.action} roomId=${sch.roomId}`
-        );
+        console.log(`[SCHEDULE][RUN] id=${sch.id} name="${sch.name}" action=${sch.action} roomId=${sch.roomId}`);
         const devices = await Device.findAll({ where: { roomId: sch.roomId } });
         for (const dev of devices) {
           const target = sch.action === 'turn_on' ? 'on' : 'off';
@@ -212,13 +124,6 @@ async function startScheduleRunner() {
     }
   }, 60 * 1000);
 }
-
-// 전역 에러 핸들러
-app.use((err, req, res, next) => {
-  console.error('[SERVER][ERR]', err && err.stack ? err.stack : err);
-  if (res.headersSent) return next(err);
-  res.status(500).json({ message: '서버 내부 오류', error: err.message });
-});
 
 const PORT = 4000;
 
@@ -232,7 +137,7 @@ db.sequelize
     startScheduleRunner();
 
     app.listen(PORT, () => {
-      console.log(`서버 실행 중 http://localhost:${PORT}`);
+      console.log(`Server listening on http://localhost:${PORT}`);
     });
   })
   .catch((err) => {

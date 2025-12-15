@@ -115,6 +115,50 @@ export const api = {
     const params = new URLSearchParams();
     if (from) params.append('from', from);
     if (to) params.append('to', to);
+  
     return request(`/energy/summary?${params.toString()}`);
   },
+  
+  getEnergyLogs: (from, to) => {
+    const params = new URLSearchParams();
+    if (from) params.append('from', from);
+    if (to) params.append('to', to);
+  
+    return request(`/energy/logs?${params.toString()}`);
+  },
+  
+  getEnergyDaily: (from, to) => {
+    const params = new URLSearchParams();
+    if (from) params.append('from', from);
+    if (to) params.append('to', to);
+  
+    return request(`/energy/daily?${params.toString()}`);
+  },
+  
+  getEnergyTop: (from, to, limit = 5) => {
+    const params = new URLSearchParams();
+    if (from) params.append('from', from);
+    if (to) params.append('to', to);
+    if (limit) params.append('limit', limit);
+  
+    return request(`/energy/top?${params.toString()}`);
+  },
+  
+  getEnergyDeviceSummary: (deviceId, from, to) => {
+    if (!deviceId) throw new Error('deviceId가 필요합니다.');
+  
+    const params = new URLSearchParams();
+    if (from) params.append('from', from);
+    if (to) params.append('to', to);
+  
+    return request(`/energy/device/${deviceId}/summary?${params.toString()}`);
+  },
+  
+  postEnergyLog: (deviceId, amount, loggedAt) => {
+    return request('/energy/logs', {
+      method: 'POST',
+      body: { deviceId, amount, loggedAt },
+    });
+  },
+  
 };
