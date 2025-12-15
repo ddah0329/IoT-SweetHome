@@ -162,13 +162,14 @@ User (1) ─── (N) Scene
 
 ## 🏠 Rooms (`/rooms`)
 
-| Method | Endpoint             | 설명        |
-| ------ | -------------------- | --------- |
-| GET    | `/rooms`             | 방 목록      |
-| POST   | `/rooms`             | 방 생성      |
-| GET    | `/rooms/:id`         | 방 상세      |
+| Method | Endpoint             | 설명           |
+| ------ | -------------------- | ------------ |
+| GET    | `/rooms`             | 방 목록        |
+| POST   | `/rooms`             | 방 생성        |
+| GET    | `/rooms/:id`         | 방 상세        |
 | GET    | `/rooms/:id/devices` | 방 디바이스 목록 |
-
+| PUT    | `/rooms/:id`         | 방 수정        |
+| DELETE | `/rooms/:id`         | 방 삭제        |
 ---
 
 ## 💡 Devices (`/devices`)
@@ -180,14 +181,16 @@ User (1) ─── (N) Scene
 | GET    | `/devices/:id`        | 디바이스 상세            |
 | PUT    | `/devices/:id`        | 디바이스 수정            |
 | PATCH  | `/devices/:id/toggle` | ON/OFF 토글 + 에너지 기록 |
-
+| DELETE  | `/devices/:id` | 디바이스 삭제 |
 ---
 
 ## 🌡 Sensors (`/sensors`)
 
 | Method | Endpoint              | 설명        |
 | ------ | --------------------- | --------- |
+| GET   | `/sensors`            | 센서 목록 조회 (+ 디바이스 이름)     |
 | POST   | `/sensors`            | 센서 생성     |
+| GET    | `/sensors/:id`        | 센서 상세 조회   |
 | PUT    | `/sensors/:id`        | 센서 값 수정   |
 | PATCH  | `/sensors/:id/toggle` | 센서 ON/OFF |
 
