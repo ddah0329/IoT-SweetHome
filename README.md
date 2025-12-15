@@ -77,6 +77,22 @@ ON/OFF 시 실제 **에너지 사용량(kWh)** 이 자동 계산되며,
 * 방(Room) 내 모든 디바이스 자동 ON / OFF
 * OFF 시 에너지 사용량 자동 기록
 
+
+---
+## ⚡ **에너지 사용량 자동 기록**
+
+
+디바이스 상태가 **ON → OFF** 로 변경될 때 자동 계산:
+
+```txt
+사용시간(h) = now - lastOnAt
+사용량(kWh) = powerW(W) / 1000 × 사용시간
+```
+* MySQL `EnergyLog` 테이블에 자동 저장
+* 기간별 / 디바이스별 에너지 사용량 조회
+* 일자별 합계 및 TOP 사용 디바이스 제공
+
+
 ---
 
 ## 🖥 **프론트엔드 UI**
@@ -184,8 +200,8 @@ User (1) ─── (N) Scene
 | ------ | ----------------- | ------ |
 | POST   | `/users/register` | 회원가입   |
 | POST   | `/users/login`    | 로그인    |
-| GET    | `/users/'         | 
-| GET    | `/users/:id`      | 사용자 조회 |
+| GET    | `/users/'         | 사용자 목록 |
+| GET    | `/users/:id`      | 사용자 상세 |
 | 
 
 ---
@@ -208,9 +224,9 @@ User (1) ─── (N) Scene
 | ------ | --------------------- | ------------------ |
 | GET    | `/devices`            | 디바이스 목록            |
 | POST   | `/devices`            | 디바이스 생성            |
-| GET    | `/devices/:id`        | 디바이스 상세            |
+| GET    | `/devices/:id`        | 디바이스 상세(센서 포함)           |
 | PUT    | `/devices/:id`        | 디바이스 수정            |
-| PATCH  | `/devices/:id/toggle` | ON/OFF 토글 + 에너지 기록 |
+| PATCH  | `/devices/:id/toggle` | ON/OFF 토글 + 에너지 자동 기록 |
 | DELETE  | `/devices/:id` | 디바이스 삭제 |
 ---
 
@@ -218,7 +234,7 @@ User (1) ─── (N) Scene
 
 | Method | Endpoint              | 설명        |
 | ------ | --------------------- | --------- |
-| GET   | `/sensors`            | 센서 목록 조회 (+ 디바이스 이름)     |
+| GET   | `/sensors`            | 센서 목록 |
 | POST   | `/sensors`            | 센서 생성 (요청: type, deviceId / 단위·범위는 서버 스펙으로 강제)     |
 | GET    | `/sensors/:id`        | 센서 상세 조회 (+ 디바이스 이름 name 포함)   |
 | PUT    | `/sensors/:id`        | 센서 값 수정 (요청: value / min~max 범위 clamp + lastMeasuredAt 갱신)   |
