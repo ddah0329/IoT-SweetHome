@@ -370,7 +370,7 @@ npm run dev
 
 ---
 
-🧪 IoT-SweetHome API 통합 테스트
+# 🧪 IoT-SweetHome API 통합 테스트
 
 본 프로젝트는 IoT 기반 스마트홈 백엔드 API에 대해
 명세 기반 통합 테스트 + 실행 결과 집계를 수행한다.
